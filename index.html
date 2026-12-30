@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pərvanə xanıma 2027 Yeni İl Təbriki</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Montserrat:wght@300;400;500;600&display=swap');
+
+    :root {
+      --bg-deep: #1a0b12;
+      --bg-mid: #3a1422;
+      --gold: #e6c478;
+      --gold-bright: #fff0c2;
+      --cream: #fbf6ee;
+      --ink: #2b1820;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(230, 196, 120, 0.16), transparent 40%),
+        radial-gradient(circle at 80% 25%, rgba(168, 52, 82, 0.25), transparent 45%),
+        linear-gradient(160deg, var(--bg-deep), var(--bg-mid) 55%, #12060c);
+      font-family: 'Montserrat', sans-serif;
+      color: var(--cream);
+      overflow: hidden;
+      position: relative;
+      padding: 20px;
+    }
+
+    canvas.snow-layer {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .scene {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    /* Bağlı zərf */
+    .envelope-box {
+      position: relative;
+      width: min(90vw, 370px);
+      height: 235px;
+      cursor: pointer;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    body.is-open .envelope-box {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.92);
+      position: absolute;
+    }
+
+    .env-back {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      background: linear-gradient(155deg, #6e1d32, #3b0d1b);
+      border: 1.5px solid rgba(230, 196, 120, 0.72);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .env-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 128px;
+      clip-path: polygon(0 0, 50% 100%, 100% 0);
+      background: linear-gradient(180deg, #8b2842, #571527);
+      border-top: 1.5px solid rgba(255, 240, 194, 0.55);
+    }
+
+    .seal {
+      position: absolute;
+      top: 94px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, var(--gold-bright), var(--gold), #9e7427);
+      color: #2b141a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: 1px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), 0 0 20px rgba(230, 196, 120, 0.45);
+    }
+
+    .hint {
+      margin-top: 22px;
+      font-size: 0.9rem;
+      color: var(--gold-bright);
+      letter-spacing: 0.6px;
+      text-align: center;
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+
+    body.is-open .hint { display: none; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.65; }
+      50% { opacity: 1; }
+    }
+
+    /* Mərkəzdə açılan məktub */
+    .letter-modal {
+      display: none;
+      position: relative;
+      width: min(92vw, 490px);
+      max-height: 82vh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #fdf9f2 0%, #f3e7d3 100%);
+      color: var(--ink);
+      border-radius: 18px;
+      border: 2px solid var(--gold);
+      padding: 36px 30px 32px;
+      text-align: center;
+      box-shadow: 0 28px 75px rgba(0, 0, 0, 0.72), 0 0 0 6px rgba(230, 196, 120, 0.16);
+      animation: revealLetter 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.is-open .letter-modal { display: block; }
+
+    @keyframes revealLetter {
+      from { opacity: 0; transform: translateY(18px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .close-btn {
+      position: sticky;
+      float: right;
+      top: -6px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(158, 116, 39, 0.45);
+      background: rgba(255, 255, 255, 0.85);
+      color: #5b1d2f;
+      font-size: 1.2rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .year {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.15rem;
+      letter-spacing: 6px;
+      color: #8f6318;
+      margin-bottom: 6px;
+      clear: both;
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: #531729;
+      margin-bottom: 14px;
+      line-height: 1.2;
+    }
+
+    .divider {
+      width: 90px;
+      height: 1.5px;
+      margin: 0 auto 18px;
+      background: linear-gradient(90deg, transparent, #b88b35, transparent);
+    }
+
+    .letter-modal p {
+      font-size: 0.96rem;
+      line-height: 1.82;
+      color: #352129;
+      margin-bottom: 14px;
+      font-weight: 400;
+    }
+
+    .sign {
+      margin-top: 20px;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.2rem;
+      color: #6b2236;
+    }
+
+    .sign strong {
+      display: block;
+      font-style: normal;
+      font-size: 1.4rem;
+      color: #421120;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <canvas class="snow-layer" id="snowCanvas"></canvas>
+
+  <main class="scene">
+    <div class="envelope-box" id="envelope" role="button" tabindex="0" aria-label="Təbriki aç">
+      <div class="env-back"></div>
+      <div class="env-flap"></div>
+      <div class="seal">2027</div>
+    </div>
+    <div class="hint">Zərfə toxunaraq təbriki açın ✨</div>
+
+    <article class="letter-modal" id="letter" aria-live="polite">
+      <button class="close-btn" id="closeBtn" type="button" aria-label="Bağla">&times;</button>
+      <div class="year">2027</div>
+      <h1>Hörmətli Pərvanə xanım, Yeni İliniz Mübarək!</h1>
+      <div class="divider"></div>
+      <p>
+        Sizə dərin ehtiramımı bildirir, qarşıdan gələn Yeni ildə möhkəm cansağlığı, könül rahatlığı və ocağınızda daim ruzi-bərəkət arzulayıram.
+      </p>
+      <p>
+        Hər gününüzün xoş xəbərlər, səmimi görüşlər və işıqlı anlarla dolu olmasını diləyirəm.
+      </p>
+      <div class="sign">
+        Dərin hörmət və ən xoş arzularla,
+        <strong>Xanım Cəlilova</strong>
+      </div>
+    </article>
+  </main>
+
+  <script>
+    const envelope = document.getElementById('envelope');
+    const closeBtn = document.getElementById('closeBtn');
+
+    function openCard() { document.body.classList.add('is-open'); }
+    function closeCard() { document.body.classList.remove('is-open'); }
+
+    envelope.addEventListener('click', openCard);
+    envelope.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCard(); }
+    });
+    closeBtn.addEventListener('click', closeCard);
+
+    // Kənarlarda da davam edən zərif qar yağışı
+    const canvas = document.getElementById('snowCanvas');
+    const ctx = canvas.getContext('2d');
+    let flakes = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function initFlakes() {
+      const count = Math.min(130, Math.floor((window.innerWidth * window.innerHeight) / 11000));
+      flakes = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.8 + 1.1,
+        vy: Math.random() * 1.1 + 0.55,
+        vx: (Math.random() - 0.5) * 0.6,
+        alpha: Math.random() * 0.55 + 0.3
+      }));
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const isOpen = document.body.classList.contains('is-open');
+      const cardHalfW = Math.min(window.innerWidth * 0.92, 490) * 0.54;
+      const centerX = window.innerWidth * 0.5;
+
+      for (const f of flakes) {
+        f.y += f.vy * (isOpen ? 1.2 : 1);
+        f.x += f.vx + Math.sin(f.y * 0.012) * 0.35;
+
+        if (f.y > canvas.height + 10) {
+          f.y = -10;
+          f.x = Math.random() * canvas.width;
+        }
+        if (f.x < -10) f.x = canvas.width + 10;
+        if (f.x > canvas.width + 10) f.x = -10;
+
+        const overLetter = isOpen && Math.abs(f.x - centerX) < cardHalfW;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 248, 232, ${overLetter ? f.alpha * 0.14 : f.alpha})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(draw);
+    }
+
+    window.addEventListener('resize', () => { resize(); initFlakes(); });
+    resize();
+    initFlakes();
+    draw();
+  </script>
+</body>
+</html>
